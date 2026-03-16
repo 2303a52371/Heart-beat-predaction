@@ -1,0 +1,767 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* Auth overlay */
+#auth-screen{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#0f0c29}
+#auth-screen.hidden{display:none}
+
+/* Animated gradient background */
+#auth-bg{position:absolute;inset:0;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);animation:bgShift 8s ease infinite alternate}
+@keyframes bgShift{0%{background:linear-gradient(135deg,#0f0c29,#302b63,#24243e)}50%{background:linear-gradient(135deg,#1a0533,#16213e,#0f3460)}100%{background:linear-gradient(135deg,#200122,#6f0000,#200122)}}
+
+/* Floating orbs */
+.orb{position:absolute;border-radius:50%;filter:blur(60px);animation:float linear infinite;pointer-events:none}
+.orb1{width:300px;height:300px;background:rgba(226,75,74,0.35);top:-80px;left:-60px;animation-duration:18s}
+.orb2{width:250px;height:250px;background:rgba(83,74,183,0.4);bottom:-60px;right:-40px;animation-duration:22s;animation-delay:-8s}
+.orb3{width:180px;height:180px;background:rgba(29,158,117,0.3);top:40%;left:10%;animation-duration:15s;animation-delay:-4s}
+.orb4{width:200px;height:200px;background:rgba(239,159,39,0.25);bottom:20%;right:15%;animation-duration:20s;animation-delay:-12s}
+@keyframes float{0%{transform:translate(0,0) scale(1)}25%{transform:translate(30px,-30px) scale(1.08)}50%{transform:translate(-20px,40px) scale(0.95)}75%{transform:translate(40px,20px) scale(1.05)}100%{transform:translate(0,0) scale(1)}}
+
+/* Particles canvas */
+#auth-particles{position:absolute;inset:0;pointer-events:none}
+
+/* Card */
+.auth-card{position:relative;z-index:2;width:400px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:24px;padding:36px 32px;display:flex;flex-direction:column;gap:16px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 25px 60px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.15);animation:cardIn .5s cubic-bezier(.23,1,.32,1) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(30px) scale(.96)}to{opacity:1;transform:none}}
+
+.auth-logo{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:2px}
+.auth-logo span{font-size:22px;font-weight:600;color:#fff;font-family:'Space Grotesk',sans-serif;letter-spacing:-0.3px}
+.auth-logo-pulse{animation:logoPulse 2.5s ease-in-out infinite}
+@keyframes logoPulse{0%,100%{filter:drop-shadow(0 0 6px rgba(226,75,74,0.6))}50%{filter:drop-shadow(0 0 16px rgba(226,75,74,1))}}
+
+.auth-title{text-align:center;font-size:16px;font-weight:500;color:#fff;margin-bottom:-6px}
+.auth-sub{text-align:center;font-size:12px;color:rgba(255,255,255,0.5);font-family:'JetBrains Mono',monospace}
+
+/* Tabs */
+.auth-tabs{display:flex;background:rgba(0,0,0,0.3);border-radius:10px;padding:4px;gap:4px;border:1px solid rgba(255,255,255,0.08)}
+.auth-tab{flex:1;padding:8px;text-align:center;font-size:13px;font-weight:500;border-radius:7px;cursor:pointer;color:rgba(255,255,255,0.5);transition:all .25s;border:none;background:transparent;font-family:'Space Grotesk',sans-serif}
+.auth-tab.active{background:linear-gradient(135deg,#E24B4A,#c0392b);color:#fff;box-shadow:0 4px 15px rgba(226,75,74,0.4)}
+
+/* Fields */
+.auth-field{display:flex;flex-direction:column;gap:5px}
+.auth-field label{font-size:11px;font-weight:500;color:rgba(255,255,255,0.6);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.08em}
+.auth-field input{font-size:13px;padding:10px 14px;border:1px solid rgba(255,255,255,0.12);border-radius:10px;background:rgba(255,255,255,0.07);color:#fff;font-family:'Space Grotesk',sans-serif;outline:none;transition:all .2s;width:100%;box-sizing:border-box}
+.auth-field input::placeholder{color:rgba(255,255,255,0.3)}
+.auth-field input:focus{border-color:#E24B4A;background:rgba(226,75,74,0.08);box-shadow:0 0 0 3px rgba(226,75,74,0.18)}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:42px!important}
+.pw-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.4);font-size:15px;padding:2px;line-height:1;transition:color .2s}
+.pw-toggle:hover{color:rgba(255,255,255,0.8)}
+
+/* Strength bar */
+.pw-strength-bar{height:4px;border-radius:2px;margin-top:6px;background:rgba(255,255,255,0.1);overflow:hidden}
+.pw-strength-fill{height:100%;border-radius:2px;width:0;transition:width .35s,background .35s}
+.pw-strength-label{font-size:10px;color:rgba(255,255,255,0.45);font-family:'JetBrains Mono',monospace;margin-top:3px;min-height:14px}
+
+/* Message */
+.auth-msg{font-size:11px;text-align:center;border-radius:8px;padding:8px 12px;display:none;font-family:'JetBrains Mono',monospace;animation:msgIn .25s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.auth-msg.error{color:#fca5a5;background:rgba(226,75,74,0.2);border:1px solid rgba(226,75,74,0.3);display:block}
+.auth-msg.success{color:#86efac;background:rgba(59,109,17,0.2);border:1px solid rgba(59,109,17,0.3);display:block}
+
+/* Button */
+.auth-btn{padding:12px;background:linear-gradient(135deg,#E24B4A,#9b2335);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Space Grotesk',sans-serif;transition:all .2s;width:100%;position:relative;overflow:hidden;box-shadow:0 4px 20px rgba(226,75,74,0.4)}
+.auth-btn::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.15),transparent);pointer-events:none}
+.auth-btn:hover{transform:translateY(-1px);box-shadow:0 8px 25px rgba(226,75,74,0.55)}
+.auth-btn:active{transform:translateY(1px)}
+
+/* Logout / user section */
+.logout-btn{margin:0 12px 4px;padding:8px 12px;font-size:12px;color:var(--color-text-secondary);background:transparent;border:0.5px solid var(--color-border-tertiary);border-radius:6px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .15s;font-family:'Space Grotesk',sans-serif;width:calc(100% - 24px)}
+.logout-btn:hover{background:#FCEBEB;color:#A32D2D;border-color:#E24B4A}
+.user-info{padding:8px 16px 4px;font-size:11px;color:var(--color-text-secondary);font-family:'JetBrains Mono',monospace;display:flex;align-items:center;gap:6px}
+.user-avatar{width:22px;height:22px;border-radius:50%;background:#E24B4A;color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--red:#E24B4A;--amber:#BA7517;--green:#3B6D11;--blue:#185FA5;--teal:#0F6E56;--card:var(--color-background-primary);--bg2:var(--color-background-secondary);--border:var(--color-border-tertiary);--tx:var(--color-text-primary);--ts:var(--color-text-secondary)}
+body{font-family:'Space Grotesk',sans-serif;color:var(--tx);background:transparent}
+.dash{display:grid;grid-template-columns:220px 1fr;min-height:600px}
+
+/* Sidebar */
+.sidebar{background:var(--bg2);border-right:0.5px solid var(--border);padding:20px 0;display:flex;flex-direction:column;gap:4px}
+.sidebar-title{padding:0 16px 16px;font-size:11px;font-weight:500;letter-spacing:.08em;color:var(--ts);text-transform:uppercase}
+.nav-item{padding:9px 16px;font-size:13px;font-weight:400;color:var(--ts);cursor:pointer;display:flex;align-items:center;gap:10px;border-left:2px solid transparent;transition:all .15s}
+.nav-item:hover{color:var(--tx);background:var(--border)}
+.nav-item.active{color:var(--tx);font-weight:500;border-left:2px solid var(--red);background:var(--color-background-primary)}
+.nav-icon{width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.db-status{margin:auto 0 0;padding:16px;border-top:0.5px solid var(--border)}
+.db-badge{font-size:11px;color:var(--ts);display:flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace}
+.db-dot{width:6px;height:6px;border-radius:50%;background:#3B6D11;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* Main content */
+.main{padding:24px;display:flex;flex-direction:column;gap:20px;overflow:auto}
+.topbar{display:flex;align-items:center;justify-content:space-between}
+.page-title{font-size:16px;font-weight:500}
+.page-sub{font-size:12px;color:var(--ts);margin-top:2px;font-family:'JetBrains Mono',monospace}
+.live-pill{font-size:11px;background:var(--color-background-success);color:var(--color-text-success);padding:4px 10px;border-radius:20px;display:flex;align-items:center;gap:5px;font-weight:500}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--color-text-success);animation:pulse 1.2s infinite}
+
+/* Metric cards */
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.mcard{background:var(--bg2);border-radius:10px;padding:14px 16px}
+.mcard-label{font-size:11px;color:var(--ts);font-weight:400;margin-bottom:6px;font-family:'JetBrains Mono',monospace}
+.mcard-val{font-size:24px;font-weight:500;line-height:1}
+.mcard-sub{font-size:11px;color:var(--ts);margin-top:5px}
+.trend-up{color:#3B6D11}.trend-dn{color:#A32D2D}
+
+/* Charts row */
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.chart-card{background:var(--card);border:0.5px solid var(--border);border-radius:10px;padding:18px}
+.chart-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.chart-title{font-size:13px;font-weight:500}
+.chart-hint{font-size:11px;color:var(--ts)}
+
+/* Accuracy bar */
+.algo-list{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.algo-row{display:flex;align-items:center;gap:10px;font-size:12px}
+.algo-name{width:100px;color:var(--ts);font-family:'JetBrains Mono',monospace}
+.algo-bar-bg{flex:1;height:7px;background:var(--bg2);border-radius:4px;overflow:hidden}
+.algo-bar{height:100%;border-radius:4px;transition:width 1.2s ease}
+.algo-val{width:40px;text-align:right;font-weight:500;font-family:'JetBrains Mono',monospace;font-size:12px}
+.algo-best{font-size:9px;background:var(--color-background-success);color:var(--color-text-success);padding:2px 5px;border-radius:3px;font-weight:500;margin-left:4px}
+
+/* Patient table */
+.table-card{background:var(--card);border:0.5px solid var(--border);border-radius:10px;padding:18px}
+.table-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+table{width:100%;font-size:12px;border-collapse:collapse}
+th{text-align:left;font-size:10px;font-weight:500;color:var(--ts);text-transform:uppercase;letter-spacing:.06em;padding:0 8px 8px;border-bottom:0.5px solid var(--border)}
+td{padding:8px;border-bottom:0.5px solid var(--border);color:var(--tx)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg2)}
+.risk-badge{font-size:10px;font-weight:500;padding:3px 8px;border-radius:4px;white-space:nowrap}
+.risk-high{background:#FCEBEB;color:#A32D2D}.risk-low{background:#EAF3DE;color:#3B6D11}.risk-med{background:#FAEEDA;color:#854F0B}
+@media(prefers-color-scheme:dark){.risk-high{background:#501313;color:#F09595}.risk-low{background:#173404;color:#C0DD97}.risk-med{background:#412402;color:#FAC775}}
+
+/* Query panel */
+.query-card{background:var(--card);border:0.5px solid var(--border);border-radius:10px;padding:18px}
+.query-input-row{display:flex;gap:8px;margin-bottom:14px}
+.query-input-row input{flex:1;font-family:'JetBrains Mono',monospace;font-size:12px;padding:8px 12px;border:0.5px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--tx)}
+.query-input-row button{font-size:12px;padding:8px 14px;border:0.5px solid var(--border);border-radius:6px;cursor:pointer;background:var(--bg2);color:var(--tx);transition:background .15s;white-space:nowrap}
+.query-input-row button:hover{background:var(--border)}
+.query-result{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ts);background:var(--bg2);border-radius:6px;padding:12px;max-height:150px;overflow-y:auto;line-height:1.7}
+.qkey{color:var(--color-text-info)}.qval{color:var(--color-text-success)}.qnum{color:#BA7517}
+
+/* Predict panel */
+.predict-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.predict-form{display:flex;flex-direction:column;gap:10px}
+.predict-form label{font-size:11px;color:var(--ts);font-family:'JetBrains Mono',monospace;display:block;margin-bottom:3px}
+.predict-form input,.predict-form select{width:100%;font-size:12px;padding:7px 10px;border:0.5px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--tx)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.predict-btn{margin-top:6px;padding:10px;background:var(--color-background-danger);color:var(--color-text-danger);border:0.5px solid var(--color-border-danger);border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;transition:opacity .15s}
+.predict-btn:hover{opacity:.85}
+.result-panel{background:var(--bg2);border-radius:10px;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:220px;gap:14px}
+.gauge-wrap{position:relative;width:140px;height:80px}
+.gauge-label{text-align:center;font-size:26px;font-weight:500;font-family:'JetBrains Mono',monospace}
+.gauge-sub{font-size:12px;color:var(--ts)}
+.result-details{width:100%;font-size:11px;color:var(--ts);display:flex;flex-direction:column;gap:5px;font-family:'JetBrains Mono',monospace}
+.detail-row{display:flex;justify-content:space-between}
+.detail-val{font-weight:500;color:var(--tx)}
+</style>
+
+<!-- Auth Screen (Register + Login) -->
+<div id="auth-screen">
+  <div id="auth-bg"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+  <div class="orb orb4"></div>
+  <canvas id="auth-particles"></canvas>
+
+  <div class="auth-card">
+    <div class="auth-logo">
+      <span class="auth-logo-pulse">
+        <svg width="28" height="28" viewBox="0 0 22 22" fill="none"><path d="M11 19s-7-4.35-7-9A5 5 0 0 1 11 5a5 5 0 0 1 7 5c0 4.65-7 9-7 9z" fill="#E24B4A" stroke="#E24B4A" stroke-width="1" stroke-linejoin="round"/></svg>
+      </span>
+      <span>HeartML</span>
+    </div>
+    <div>
+      <div class="auth-title" id="auth-title">Create your account</div>
+      <div class="auth-sub">Heart Disease Prediction Dashboard</div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-register" onclick="switchAuthTab('register')">Register</button>
+      <button class="auth-tab" id="tab-login" onclick="switchAuthTab('login')">Sign In</button>
+    </div>
+
+    <!-- Message -->
+    <div class="auth-msg" id="auth-msg"></div>
+
+    <!-- Register fields -->
+    <div id="reg-fields">
+      <div class="auth-field" style="margin-bottom:10px">
+        <label>Full Name</label>
+        <input type="text" id="reg-name" placeholder="e.g. Dr. Jane Smith" />
+      </div>
+      <div class="auth-field" style="margin-bottom:10px">
+        <label>Username</label>
+        <input type="text" id="reg-user" placeholder="Choose a username" />
+      </div>
+      <div class="auth-field" style="margin-bottom:4px">
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="reg-pass" placeholder="Min 6 characters" oninput="checkStrength(this.value)" onkeydown="if(event.key==='Enter')doRegister()" />
+          <button class="pw-toggle" onclick="togglePw('reg-pass',this)" type="button">👁</button>
+        </div>
+        <div class="pw-strength-bar"><div class="pw-strength-fill" id="pw-fill"></div></div>
+        <div class="pw-strength-label" id="pw-label"></div>
+      </div>
+      <div class="auth-field" style="margin-bottom:6px">
+        <label>Confirm Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="reg-confirm" placeholder="Re-enter password" onkeydown="if(event.key==='Enter')doRegister()" />
+          <button class="pw-toggle" onclick="togglePw('reg-confirm',this)" type="button">👁</button>
+        </div>
+      </div>
+      <button class="auth-btn" onclick="doRegister()" style="margin-top:6px">Create Account →</button>
+    </div>
+
+    <!-- Login fields -->
+    <div id="login-fields" style="display:none">
+      <div class="auth-field" style="margin-bottom:10px">
+        <label>Username</label>
+        <input type="text" id="login-user" placeholder="Enter your username" />
+      </div>
+      <div class="auth-field" style="margin-bottom:6px">
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="login-pass" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doLogin()" />
+          <button class="pw-toggle" onclick="togglePw('login-pass',this)" type="button">👁</button>
+        </div>
+      </div>
+      <button class="auth-btn" onclick="doLogin()" style="margin-top:6px">Sign In →</button>
+    </div>
+  </div>
+</div>
+
+<div class="dash">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div style="padding:0 16px 8px;display:flex;align-items:center;gap:8px">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 19s-7-4.35-7-9A5 5 0 0 1 11 5a5 5 0 0 1 7 5c0 4.65-7 9-7 9z" fill="#E24B4A" stroke="#E24B4A" stroke-width="1" stroke-linejoin="round"/></svg>
+      <span style="font-size:14px;font-weight:500">HeartML</span>
+    </div>
+    <div class="sidebar-title">Navigation</div>
+    <div class="nav-item active" onclick="showTab('overview')"><span class="nav-icon">◈</span>Overview</div>
+    <div class="nav-item" onclick="showTab('patients')"><span class="nav-icon">◎</span>Patients</div>
+    <div class="nav-item" onclick="showTab('predict')"><span class="nav-icon">◇</span>Predict</div>
+    <div class="nav-item" onclick="showTab('query')"><span class="nav-icon">⊞</span>MongoDB Query</div>
+    <div class="sidebar-title" style="margin-top:12px">Algorithms</div>
+    <div class="nav-item" onclick="highlightAlgo('svm')"><span class="nav-icon">▣</span>SVM (64.4%)</div>
+    <div class="nav-item" onclick="highlightAlgo('lr')"><span class="nav-icon">▣</span>Logistic Reg (61.5%)</div>
+    <div class="nav-item" onclick="highlightAlgo('nb')"><span class="nav-icon">▣</span>Naïve Bayes (60%)</div>
+    <div class="db-status">
+      <div class="user-info"><span class="user-avatar" id="user-avatar">A</span><span id="user-label">admin</span></div>
+      <button class="logout-btn" onclick="doLogout()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Log Out
+      </button>
+      <div style="margin-top:8px" class="db-badge"><span class="db-dot"></span>MongoDB Atlas</div>
+      <div style="font-size:10px;color:var(--ts);margin-top:4px;font-family:'JetBrains Mono',monospace">heart_db.patients</div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <!-- Overview tab -->
+    <div id="tab-overview">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Heart Disease Prediction Dashboard</div>
+          <div class="page-sub">Cleveland + Kaggle UCI dataset · SVM model deployed</div>
+        </div>
+        <div class="live-pill"><span class="live-dot"></span>Live</div>
+      </div>
+
+      <div class="metrics">
+        <div class="mcard">
+          <div class="mcard-label">Total Patients</div>
+          <div class="mcard-val" id="m-total">303</div>
+          <div class="mcard-sub trend-up">↑ 12 this week</div>
+        </div>
+        <div class="mcard">
+          <div class="mcard-label">High Risk</div>
+          <div class="mcard-val" id="m-high" style="color:#E24B4A">138</div>
+          <div class="mcard-sub" style="color:var(--ts)">45.5% of total</div>
+        </div>
+        <div class="mcard">
+          <div class="mcard-label">SVM Accuracy</div>
+          <div class="mcard-val" id="m-acc">64.4%</div>
+          <div class="mcard-sub trend-up">Best model</div>
+        </div>
+        <div class="mcard">
+          <div class="mcard-label">Avg Age</div>
+          <div class="mcard-val" id="m-age">54.4</div>
+          <div class="mcard-sub" style="color:var(--ts)">years, range 29–77</div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-header"><span class="chart-title">Risk distribution by age group</span><span class="chart-hint" id="chart1-hint"></span></div>
+          <div style="height:200px;position:relative"><canvas id="chart-age"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><span class="chart-title">Model accuracy comparison</span></div>
+          <div class="algo-list">
+            <div class="algo-row"><span class="algo-name">SVM</span><div class="algo-bar-bg"><div class="algo-bar" id="bar-svm" style="width:0;background:#E24B4A"></div></div><span class="algo-val">64.4%</span><span class="algo-best">Best</span></div>
+            <div class="algo-row"><span class="algo-name">Logistic Reg</span><div class="algo-bar-bg"><div class="algo-bar" id="bar-lr" style="width:0;background:#185FA5"></div></div><span class="algo-val">61.5%</span></div>
+            <div class="algo-row"><span class="algo-name">Naïve Bayes</span><div class="algo-bar-bg"><div class="algo-bar" id="bar-nb" style="width:0;background:#0F6E56"></div></div><span class="algo-val">60.0%</span></div>
+          </div>
+          <div style="margin-top:20px;height:130px;position:relative"><canvas id="chart-feat"></canvas></div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-header"><span class="chart-title">Cholesterol vs Heart disease risk</span></div>
+          <div style="height:190px;position:relative"><canvas id="chart-chol"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><span class="chart-title">Live prediction stream</span><span class="live-pill" style="font-size:10px"><span class="live-dot"></span>Simulating</span></div>
+          <div style="height:190px;position:relative"><canvas id="chart-stream"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Patients tab -->
+    <div id="tab-patients" style="display:none">
+      <div class="topbar" style="margin-bottom:16px">
+        <div><div class="page-title">Patient Records</div><div class="page-sub">db.patients.find() · 303 documents</div></div>
+        <input type="text" id="search-input" placeholder="Search by name or age..." style="font-size:12px;padding:7px 12px;border:0.5px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--tx);width:220px" oninput="filterTable(this.value)">
+      </div>
+      <div class="table-card">
+        <table id="patient-table">
+          <thead><tr><th>Patient ID</th><th>Age</th><th>Sex</th><th>Chest Pain</th><th>Cholesterol</th><th>BP</th><th>Risk Score</th><th>Prediction</th></tr></thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Predict tab -->
+    <div id="tab-predict" style="display:none">
+      <div class="topbar" style="margin-bottom:16px">
+        <div><div class="page-title">Real-time Prediction</div><div class="page-sub">SVM model · Cleveland dataset features</div></div>
+      </div>
+      <div class="predict-grid">
+        <div class="predict-form">
+          <div class="field-row">
+            <div><label>Age</label><input type="number" id="p-age" value="54" min="20" max="80"></div>
+            <div><label>Sex (0=F, 1=M)</label><select id="p-sex"><option value="1">Male</option><option value="0">Female</option></select></div>
+          </div>
+          <div class="field-row">
+            <div><label>Chest pain type (0–3)</label><input type="number" id="p-cp" value="2" min="0" max="3"></div>
+            <div><label>Resting BP (mmHg)</label><input type="number" id="p-bp" value="130" min="80" max="200"></div>
+          </div>
+          <div class="field-row">
+            <div><label>Cholesterol (mg/dl)</label><input type="number" id="p-chol" value="250" min="100" max="600"></div>
+            <div><label>Fasting BS > 120</label><select id="p-fbs"><option value="0">No</option><option value="1">Yes</option></select></div>
+          </div>
+          <div class="field-row">
+            <div><label>Max HR</label><input type="number" id="p-hr" value="150" min="60" max="220"></div>
+            <div><label>Exercise angina</label><select id="p-exang"><option value="0">No</option><option value="1">Yes</option></select></div>
+          </div>
+          <div><label>ST depression (oldpeak)</label><input type="number" id="p-op" value="1.5" step="0.1" min="0" max="6"></div>
+          <button class="predict-btn" onclick="runPredict()">Run SVM Prediction ↗</button>
+        </div>
+        <div class="result-panel" id="result-panel">
+          <svg viewBox="0 0 140 80" width="140" height="80">
+            <path d="M10 70 A60 60 0 0 1 130 70" fill="none" stroke="var(--color-border-tertiary)" stroke-width="10" stroke-linecap="round"/>
+            <path d="M10 70 A60 60 0 0 1 130 70" fill="none" stroke="#E24B4A" stroke-width="10" stroke-linecap="round" stroke-dasharray="188" id="gauge-arc" stroke-dashoffset="188"/>
+            <text x="70" y="68" text-anchor="middle" font-size="18" font-weight="500" fill="var(--color-text-primary)" font-family="'JetBrains Mono',monospace" id="gauge-pct">—%</text>
+          </svg>
+          <div id="result-label" style="font-size:14px;font-weight:500;color:var(--ts)">Enter values and predict</div>
+          <div class="result-details" id="result-details"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Query tab -->
+    <div id="tab-query" style="display:none">
+      <div class="topbar" style="margin-bottom:16px">
+        <div><div class="page-title">MongoDB Query Console</div><div class="page-sub">heart_db · Simulated Atlas connection</div></div>
+      </div>
+      <div class="query-card">
+        <div class="query-input-row">
+          <input type="text" id="q-input" value='db.patients.find({"risk":"high"}).limit(5)' />
+          <button onclick="runQuery()">Execute ↗</button>
+          <button onclick="setQuery('db.patients.aggregate([{$group:{_id:&quot;$sex&quot;,count:{$sum:1}}}])')">Aggregate</button>
+          <button onclick="setQuery('db.patients.find({&quot;cholesterol&quot;:{$gt:300}}).count()')">Count</button>
+        </div>
+        <div class="query-result" id="query-result">// Results will appear here...</div>
+      </div>
+      <div style="margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+        <div class="mcard"><div class="mcard-label">db.patients.count()</div><div class="mcard-val">303</div></div>
+        <div class="mcard"><div class="mcard-label">avg cholesterol</div><div class="mcard-val">246.3</div></div>
+        <div class="mcard"><div class="mcard-label">collections</div><div class="mcard-val" style="font-size:16px">patients, models</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const TABS = ['overview','patients','predict','query'];
+function showTab(t) {
+  TABS.forEach(id => {
+    document.getElementById('tab-'+id).style.display = id===t?'':'none';
+    document.querySelectorAll('.nav-item').forEach((el,i) => {
+      if(el.getAttribute('onclick')==="showTab('"+id+"')") el.classList.toggle('active', id===t);
+    });
+  });
+  if(t==='patients') buildTable(patients);
+}
+
+// Patient data (30 rows, Cleveland-style)
+const patients = Array.from({length:30},(_,i)=>{
+  const seed=(i*7+13)%100;
+  const age=45+Math.round((seed/100)*30);
+  const sex=seed%3===0?0:1;
+  const chol=180+Math.round((seed/100)*220);
+  const bp=110+Math.round((seed/100)*80);
+  const hr=120+Math.round((seed/100)*80);
+  const cp=seed%4;
+  const risk=Math.round(30+(seed/100)*50+cp*5);
+  const label=risk>60?'high':risk>45?'medium':'low';
+  return {id:'PT-'+(1001+i),age,sex:sex===1?'M':'F',cp,chol,bp,hr,risk,label};
+});
+
+function buildTable(data){
+  const tb=document.getElementById('table-body');
+  tb.innerHTML=data.map(p=>`<tr>
+    <td style="font-family:'JetBrains Mono',monospace;font-size:11px">${p.id}</td>
+    <td>${p.age}</td><td>${p.sex}</td><td>Type ${p.cp}</td>
+    <td>${p.chol}</td><td>${p.bp}</td>
+    <td style="font-family:'JetBrains Mono',monospace">${p.risk}%</td>
+    <td><span class="risk-badge risk-${p.label}">${p.label.charAt(0).toUpperCase()+p.label.slice(1)} Risk</span></td>
+  </tr>`).join('');
+}
+
+function filterTable(v){
+  const filtered=patients.filter(p=>p.id.toLowerCase().includes(v.toLowerCase())||String(p.age).includes(v));
+  buildTable(filtered);
+}
+
+// Charts
+let streamData = Array(20).fill(50);
+let streamChart;
+
+function initCharts(){
+  // Age distribution
+  new Chart(document.getElementById('chart-age'),{
+    type:'bar',
+    data:{
+      labels:['30–39','40–49','50–59','60–69','70+'],
+      datasets:[
+        {label:'High risk',data:[8,22,45,38,25],backgroundColor:'#E24B4A',borderRadius:3},
+        {label:'Low risk',data:[12,30,28,20,10],backgroundColor:'#3B8BD4',borderRadius:3}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'rgba(128,128,128,.08)'},ticks:{font:{size:10}}}}}
+  });
+
+  // Feature importance
+  new Chart(document.getElementById('chart-feat'),{
+    type:'bar',
+    data:{
+      labels:['Chest pain','Thalassemia','CA vessels','Max HR','ST slope'],
+      datasets:[{data:[0.28,0.22,0.18,0.15,0.12],backgroundColor:['#E24B4A','#BA7517','#185FA5','#0F6E56','#7F77DD'],borderRadius:3}]
+    },
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:9}}},y:{grid:{display:false},ticks:{font:{size:9}}}}}
+  });
+
+  // Cholesterol scatter
+  const scatterData=patients.map(p=>({x:p.chol,y:p.risk,r:5}));
+  new Chart(document.getElementById('chart-chol'),{
+    type:'bubble',
+    data:{datasets:[
+      {label:'High',data:patients.filter(p=>p.label==='high').map(p=>({x:p.chol,y:p.risk,r:5})),backgroundColor:'rgba(226,75,74,.55)'},
+      {label:'Medium',data:patients.filter(p=>p.label==='medium').map(p=>({x:p.chol,y:p.risk,r:5})),backgroundColor:'rgba(186,117,23,.55)'},
+      {label:'Low',data:patients.filter(p=>p.label==='low').map(p=>({x:p.chol,y:p.risk,r:5})),backgroundColor:'rgba(59,109,17,.55)'}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'Cholesterol (mg/dl)',font:{size:9}},grid:{color:'rgba(128,128,128,.06)'},ticks:{font:{size:9}}},y:{title:{display:true,text:'Risk %',font:{size:9}},grid:{color:'rgba(128,128,128,.06)'},ticks:{font:{size:9}},min:20,max:95}}}
+  });
+
+  // Live stream
+  streamChart = new Chart(document.getElementById('chart-stream'),{
+    type:'line',
+    data:{
+      labels:Array(20).fill(''),
+      datasets:[{data:streamData.slice(),borderColor:'#E24B4A',backgroundColor:'rgba(226,75,74,.08)',fill:true,tension:0.4,pointRadius:0,borderWidth:1.5}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{min:0,max:100,grid:{color:'rgba(128,128,128,.06)'},ticks:{font:{size:9},callback:v=>v+'%'}}},animation:{duration:0}}
+  });
+
+  // Animate bars
+  setTimeout(()=>{
+    document.getElementById('bar-svm').style.width='64.4%';
+    document.getElementById('bar-lr').style.width='61.45%';
+    document.getElementById('bar-nb').style.width='60%';
+  },300);
+}
+
+// Live stream simulation
+setInterval(()=>{
+  const newVal=Math.round(40+Math.random()*45);
+  streamData.push(newVal);
+  streamData.shift();
+  if(streamChart){
+    streamChart.data.datasets[0].data=streamData.slice();
+    streamChart.update('none');
+  }
+  // Update metrics slightly
+  const base=303;
+  document.getElementById('m-total').textContent=base+Math.floor(Math.random()*3);
+},1800);
+
+// Prediction logic (simplified SVM-style scoring)
+function runPredict(){
+  const age=+document.getElementById('p-age').value;
+  const sex=+document.getElementById('p-sex').value;
+  const cp=+document.getElementById('p-cp').value;
+  const bp=+document.getElementById('p-bp').value;
+  const chol=+document.getElementById('p-chol').value;
+  const fbs=+document.getElementById('p-fbs').value;
+  const hr=+document.getElementById('p-hr').value;
+  const exang=+document.getElementById('p-exang').value;
+  const op=+document.getElementById('p-op').value;
+
+  // Weighted scoring mimicking SVM
+  let score=0;
+  score += (age-40)*0.8;
+  score += cp*12;
+  score += (bp-120)*0.15;
+  score += (chol-200)*0.05;
+  score += fbs*8;
+  score += (200-hr)*0.2;
+  score += exang*15;
+  score += op*8;
+  score += sex===1?-3:5;
+  const risk=Math.min(95,Math.max(5,Math.round(score)));
+
+  const arc=document.getElementById('gauge-arc');
+  const pct=document.getElementById('gauge-pct');
+  const label=document.getElementById('result-label');
+  const details=document.getElementById('result-details');
+
+  const dashLen=188;
+  const offset=dashLen-(dashLen*(risk/100));
+  arc.style.strokeDashoffset=offset;
+  arc.style.stroke=risk>65?'#E24B4A':risk>45?'#BA7517':'#3B6D11';
+  pct.textContent=risk+'%';
+  pct.setAttribute('fill',risk>65?'#E24B4A':risk>45?'#BA7517':'#3B6D11');
+  label.textContent=risk>65?'High Risk — Consult doctor':risk>45?'Moderate Risk — Monitor':'Low Risk';
+  label.style.color=risk>65?'#A32D2D':risk>45?'#854F0B':'#3B6D11';
+
+  details.innerHTML=`
+    <div class="detail-row"><span>Algorithm</span><span class="detail-val">SVM</span></div>
+    <div class="detail-row"><span>Feature weight (chest pain)</span><span class="detail-val">${(cp*12).toFixed(1)}</span></div>
+    <div class="detail-row"><span>BP contribution</span><span class="detail-val">${((bp-120)*0.15).toFixed(1)}</span></div>
+    <div class="detail-row"><span>HR contribution</span><span class="detail-val">${((200-hr)*0.2).toFixed(1)}</span></div>
+    <div class="detail-row"><span>Confidence</span><span class="detail-val">~64%</span></div>
+  `;
+}
+
+// MongoDB query simulation
+const queryResults = {
+  'high':[
+    {_id:'PT-1003',age:62,sex:'M',cholesterol:290,risk:'high',prediction:'CAD'},
+    {_id:'PT-1007',age:58,sex:'M',cholesterol:310,risk:'high',prediction:'valvular'},
+    {_id:'PT-1012',age:65,sex:'F',cholesterol:280,risk:'high',prediction:'CAD'},
+  ],
+  'count':[{count:138}],
+  'aggregate':[{_id:'M',count:206},{_id:'F',count:97}],
+  'chol':[
+    {_id:'PT-1021',age:55,cholesterol:326,risk:'high'},
+    {_id:'PT-1028',age:61,cholesterol:354,risk:'high'},
+  ]
+};
+
+function runQuery(){
+  const q=document.getElementById('q-input').value;
+  const r=document.getElementById('query-result');
+  let out='';
+  let data=[];
+  if(q.includes('$group')) data=queryResults.aggregate;
+  else if(q.includes('count()')) data=queryResults.count;
+  else if(q.includes('$gt:300')||q.includes('"$gt":300')) data=queryResults.chol;
+  else data=queryResults.high;
+
+  data.forEach((d,i)=>{
+    out+=`// Document ${i+1}\n{\n`;
+    Object.entries(d).forEach(([k,v])=>{
+      out+=`  <span class="qkey">"${k}"</span>: <span class="${typeof v==='number'?'qnum':'qval'}">${typeof v==='string'?'"'+v+'"':v}</span>,\n`;
+    });
+    out+=`}\n\n`;
+  });
+  r.innerHTML=out||'// No results';
+}
+
+function setQuery(q){
+  document.getElementById('q-input').value=q.replace(/&quot;/g,'"');
+  runQuery();
+}
+
+function highlightAlgo(a){
+  showTab('overview');
+  setTimeout(()=>{
+    ['svm','lr','nb'].forEach(id=>document.getElementById('bar-'+id).style.opacity=id===a?1:.3);
+    setTimeout(()=>['svm','lr','nb'].forEach(id=>document.getElementById('bar-'+id).style.opacity=1),2000);
+  },100);
+}
+
+// Particle animation on auth screen
+(function(){
+  const canvas = document.getElementById('auth-particles');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W, H, particles=[];
+  function resize(){
+    W=canvas.width=window.innerWidth;
+    H=canvas.height=window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  const COLORS=['#E24B4A','#534AB7','#1D9E75','#EF9F27','#D4537E','#378ADD','#fff'];
+  for(let i=0;i<70;i++){
+    particles.push({
+      x:Math.random()*window.innerWidth,
+      y:Math.random()*window.innerHeight,
+      r:Math.random()*2.5+0.5,
+      color:COLORS[Math.floor(Math.random()*COLORS.length)],
+      vx:(Math.random()-.5)*0.5,
+      vy:(Math.random()-.5)*0.5,
+      alpha:Math.random()*0.6+0.2
+    });
+  }
+  function draw(){
+    if(document.getElementById('auth-screen').classList.contains('hidden')){return;}
+    ctx.clearRect(0,0,W,H);
+    particles.forEach(p=>{
+      ctx.save();
+      ctx.globalAlpha=p.alpha;
+      ctx.fillStyle=p.color;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0)p.x=W; if(p.x>W)p.x=0;
+      if(p.y<0)p.y=H; if(p.y>H)p.y=0;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+// Seed one built-in account so login tab always works on first visit
+const USERS = JSON.parse(localStorage.getItem('hml_users') || 'null') ||
+  { admin: { password: 'heart123', name: 'Admin' } };
+
+function saveUsers(){ localStorage.setItem('hml_users', JSON.stringify(USERS)); }
+
+let currentAuthTab = 'register';
+
+function switchAuthTab(tab) {
+  currentAuthTab = tab;
+  document.getElementById('reg-fields').style.display   = tab==='register' ? '' : 'none';
+  document.getElementById('login-fields').style.display = tab==='login'    ? '' : 'none';
+  document.getElementById('tab-register').classList.toggle('active', tab==='register');
+  document.getElementById('tab-login').classList.toggle('active', tab==='login');
+  document.getElementById('auth-title').textContent = tab==='register' ? 'Create your account' : 'Sign in to your account';
+  clearMsg();
+}
+
+function showMsg(text, type) {
+  const el = document.getElementById('auth-msg');
+  el.textContent = text;
+  el.className = 'auth-msg ' + type;
+}
+function clearMsg() {
+  const el = document.getElementById('auth-msg');
+  el.className = 'auth-msg';
+  el.textContent = '';
+}
+
+function togglePw(id, btn) {
+  const inp = document.getElementById(id);
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  btn.textContent = show ? '🙈' : '👁';
+}
+
+function checkStrength(pw) {
+  const fill  = document.getElementById('pw-fill');
+  const label = document.getElementById('pw-label');
+  let score = 0;
+  if (pw.length >= 6)  score++;
+  if (pw.length >= 10) score++;
+  if (/[A-Z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+  const levels = [
+    { w:'0%',   bg:'transparent', t:'' },
+    { w:'25%',  bg:'#E24B4A',     t:'Weak' },
+    { w:'50%',  bg:'#BA7517',     t:'Fair' },
+    { w:'75%',  bg:'#185FA5',     t:'Good' },
+    { w:'100%', bg:'#3B6D11',     t:'Strong' },
+  ];
+  const l = levels[Math.min(score, 4)];
+  fill.style.width      = l.w;
+  fill.style.background = l.bg;
+  label.textContent     = l.t;
+}
+
+function doRegister() {
+  const name    = document.getElementById('reg-name').value.trim();
+  const user    = document.getElementById('reg-user').value.trim();
+  const pass    = document.getElementById('reg-pass').value;
+  const confirm = document.getElementById('reg-confirm').value;
+
+  if (!name)              return showMsg('Please enter your full name.', 'error');
+  if (!user)              return showMsg('Please choose a username.', 'error');
+  if (user.length < 3)   return showMsg('Username must be at least 3 characters.', 'error');
+  if (USERS[user])        return showMsg('Username already exists. Please sign in.', 'error');
+  if (pass.length < 6)   return showMsg('Password must be at least 6 characters.', 'error');
+  if (pass !== confirm)  return showMsg('Passwords do not match.', 'error');
+
+  USERS[user] = { password: pass, name: name };
+  saveUsers();
+  showMsg('Account created! Signing you in…', 'success');
+  setTimeout(() => openDashboard(user, name), 900);
+}
+
+function doLogin() {
+  const user = document.getElementById('login-user').value.trim();
+  const pass = document.getElementById('login-pass').value;
+
+  if (!user || !pass) return showMsg('Please fill in all fields.', 'error');
+  if (!USERS[user] || USERS[user].password !== pass)
+    return showMsg('Incorrect username or password.', 'error');
+
+  openDashboard(user, USERS[user].name);
+}
+
+function openDashboard(user, name) {
+  document.getElementById('auth-screen').classList.add('hidden');
+  const initials = name ? name.charAt(0).toUpperCase() : user.charAt(0).toUpperCase();
+  document.getElementById('user-avatar').textContent  = initials;
+  document.getElementById('user-label').textContent   = name || user;
+  clearMsg();
+  initCharts();
+}
+
+function doLogout() {
+  document.getElementById('auth-screen').classList.remove('hidden');
+  // Reset form fields
+  ['reg-name','reg-user','reg-pass','reg-confirm','login-user','login-pass'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('pw-fill').style.width = '0';
+  document.getElementById('pw-label').textContent = '';
+  // Go back to register tab for new users, leave on login if desired
+  switchAuthTab('login');
+  streamChart = null;
+}
+</script>
